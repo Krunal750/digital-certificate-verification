@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Admin Demo | CertiCheck{% endblock %}
+{% block content %}
+<section class="page-heading"><div class="eyebrow">ISSUER WORKSPACE</div><h1>Admin dashboard</h1>
+<p class="hero-text">Add certificate records and revoke a record for demonstration.</p>
+<div class="demo-warning">Classroom prototype: this demo page does not include real admin authentication. Do not use it for real certificates without adding login and access controls.</div></section>
+<div class="admin-layout">
+<section class="panel"><h2>Add a certificate</h2><form method="post" class="admin-form">
+<label>Certificate ID<input name="certificate_id" placeholder="BCA2026-0004" required></label>
+<label>Student name<input name="student_name" placeholder="Student full name" required></label>
+<label>Course / achievement<input name="course_name" placeholder="e.g. Python Programming" required></label>
+<label>Issue date<input name="issue_date" type="date" value="{{ today }}" required></label>
+<label>Grade<input name="grade" placeholder="e.g. A" required></label><button type="submit">Add certificate</button>
+</form></section>
+<section class="panel"><h2>Certificate records</h2><div class="table-wrap"><table>
+<thead><tr><th>ID / Student</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for c in certificates %}<tr><td><strong>{{ c.certificate_id }}</strong><br><span class="muted">{{ c.student_name }}</span></td>
+<td><span class="pill {{ 'pill-valid' if c.status == 'Valid' else 'pill-revoked' }}">{{ c.status }}</span></td>
+<td class="actions"><a href="{{ url_for('index', q=c.certificate_id) }}">View</a><a href="{{ url_for('qr_code', certificate_id=c.certificate_id) }}">QR</a>
+{% if c.status == 'Valid' %}<form method="post" action="{{ url_for('revoke', certificate_id=c.certificate_id) }}" onsubmit="return confirm('Revoke this certificate?')"><button class="link-button" type="submit">Revoke</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section></div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Certificate Verification | CertiCheck{% endblock %}
+{% block content %}
+<section class="hero">
+<div class="eyebrow">DIGITAL TRUST, MADE SIMPLE</div>
+<h1>Verify a certificate.<br><span>Trust what you see.</span></h1>
+<p class="hero-text">Check certificate details in seconds using a unique certificate ID. This demo uses sample records stored in a local database.</p>
+<form class="search-form" action="{{ url_for('index') }}" method="get">
+<label for="q">Certificate ID</label>
+<div class="search-row"><input id="q" name="q" value="{{ query }}" placeholder="e.g. BCA2026-0001" required><button type="submit">Verify now →</button></div>
+<small>Try: BCA2026-0001 (valid), BCA2026-0003 (revoked), or BCA2026-9999 (not found).</small>
+</form></section>
+<section class="stats">
+<div class="stat"><span>Total records</span><strong>{{ total }}</strong></div>
+<div class="stat"><span>Currently valid</span><strong>{{ valid }}</strong></div>
+<div class="stat"><span>Verification</span><strong>24/7 demo</strong></div>
+</section>
+{% if searched %}<section class="result-card">
+{% if result %}
+{% if result.status == 'Valid' %}<div class="status valid">✓ CERTIFICATE VALID</div><h2>Certificate record found</h2><p class="muted">The ID exists in the database and its current status is Valid.</p>
+{% else %}<div class="status revoked">! CERTIFICATE REVOKED</div><h2>Certificate is not currently valid</h2><p class="muted">This record exists, but the issuer has marked it as revoked.</p>{% endif %}
+<div class="details">
+<div><span>Certificate ID</span><strong>{{ result.certificate_id }}</strong></div><div><span>Student name</span><strong>{{ result.student_name }}</strong></div>
+<div><span>Course / achievement</span><strong>{{ result.course_name }}</strong></div><div><span>Issue date</span><strong>{{ result.issue_date }}</strong></div>
+<div><span>Grade</span><strong>{{ result.grade }}</strong></div><div><span>Current status</span><strong>{{ result.status }}</strong></div>
+</div>
+<div class="qr-area"><img src="{{ url_for('qr_code', certificate_id=result.certificate_id) }}" alt="Certificate verification QR code">
+<div><strong>Verification QR code</strong><p class="muted">Scan to open this verification page when the app is accessible on your network or hosted online.</p><a class="download-link" href="{{ url_for('qr_code', certificate_id=result.certificate_id) }}">Download QR code PNG</a></div></div>
+{% else %}<div class="status notfound">× CERTIFICATE NOT FOUND</div><h2>No matching record</h2><p class="muted">No certificate with ID <strong>{{ query }}</strong> was found. Check the ID and try again.</p>{% endif %}
+</section>{% endif %}
+<section class="how"><h2>How it works</h2><div class="how-grid">
+<div><span class="step">01</span><h3>Enter the ID</h3><p>Type the unique ID printed on a certificate.</p></div>
+<div><span class="step">02</span><h3>Check the record</h3><p>The system looks up the trusted database.</p></div>
+<div><span class="step">03</span><h3>View the status</h3><p>See valid, revoked, or not found.</p></div>
+</div></section>
+{% endblock %}
