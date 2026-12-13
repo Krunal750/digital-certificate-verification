@@ -93,6 +93,8 @@ def qr_code(certificate_id):
     buffer.seek(0)
     return send_file(buffer, mimetype="image/png", download_name=f"{certificate_id}.png")
 
+# Create the database table when the app starts, including on Render.
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
